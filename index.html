@@ -188,7 +188,7 @@ src="https://www.facebook.com/tr?id=1681601676340084&ev=PageView&noscript=1"
         <p>Target 100+ Points Daily &bull; Most Trusted Channel</p>
       </div>
     </div>
-    <a class="btn locked" id="tgBtn" role="button" aria-disabled="true">PLEASE WAIT...</a>
+    <a class="btn locked" id="tgBtn" href="#" role="button" aria-disabled="true">PLEASE WAIT...</a>
     <hr class="divider">
     <div class="disclaimer">
       <b>Disclaimer:</b> Educational content only. Not SEBI registered. Trading involves risk. Past performance is not indicative of future results.
@@ -235,6 +235,19 @@ src="https://www.facebook.com/tr?id=1681601676340084&ev=PageView&noscript=1"
     }
   }
 
+  // Click guard (attached first so locked clicks are always blocked)
+  btn.addEventListener('click', function(e){
+    if (isBot || !unlocked || !e.isTrusted || busy) { e.preventDefault(); return; }
+    busy = true;
+    setTimeout(function(){ busy = false; }, 2000);
+    var sent = false;
+    try { sent = sessionStorage.getItem('lead_fired') === '1'; } catch (x) {}
+    if (!sent) {
+      try { sessionStorage.setItem('lead_fired', '1'); } catch (x) {}
+      try { if (typeof fbq === 'function') fbq('track', 'Lead', {content_name: 'Telegram Join'}); } catch (x) {}
+    }
+  });
+
   if (isBot) return; // stays locked forever, no link is ever added
 
   // Timer: 3 seconds on page
@@ -252,19 +265,6 @@ src="https://www.facebook.com/tr?id=1681601676340084&ev=PageView&noscript=1"
     if (!e.isTrusted) return;
     if (++moves > 5) mark(e);
   }, {passive:true});
-
-  // Click guard
-  btn.addEventListener('click', function(e){
-    if (!unlocked || !e.isTrusted || busy) { e.preventDefault(); return; }
-    busy = true;
-    setTimeout(function(){ busy = false; }, 2000);
-    var sent = false;
-    try { sent = sessionStorage.getItem('lead_fired') === '1'; } catch (x) {}
-    if (!sent) {
-      try { sessionStorage.setItem('lead_fired', '1'); } catch (x) {}
-      try { if (typeof fbq === 'function') fbq('track', 'Lead'); } catch (x) {}
-    }
-  });
 })();
 </script>
 </body>
